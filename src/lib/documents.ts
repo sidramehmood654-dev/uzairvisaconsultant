@@ -35,35 +35,20 @@ export async function uploadDocument(
   const signatureError = await getFileSignatureError(file, category);
   if (signatureError) throw new Error(signatureError);
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  const form = new FormData();
+  form.append("file", file, file.name);
+  form.append("category", category);
+  if (applicationId) form.append("applicationId", applicationId);
 
-  const safeName = file.name.replace(/[^\w.\-]+/g, "_");
-  const path = `${user.id}/${Date.now()}_${safeName}`;
-
-  const { error: upErr } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { contentType: file.type, upsert: false });
-  if (upErr) throw upErr;
-
-  const { data, error } = await supabase
-    .from("documents")
-    .insert({
-      user_id: user.id,
-      application_id: applicationId ?? null,
-      name: `${getUploadCategory(category)?.label ?? "Visa document"} — ${file.name}`,
-      storage_path: path,
-      size_bytes: file.size,
-      mime_type: file.type || null,
-      status: "received",
-    })
-    .select()
-    .single();
+  const { data, error } = await supabase.functions.invoke("upload-document", { body: form });
   if (error) {
-    // Roll back the storage upload if metadata insert fails
-    await supabase.storage.from(BUCKET).remove([path]);
+    if (error.context instanceof Response) {
+      const body = await error.context.clone().json().catch(() => null) as { error?: string } | null;
+      if (body?.error) throw new Error(body.error);
+    }
     throw error;
   }
+  if (!data) throw new Error("The upload completed without a document record.");
   return data as DocumentRow;
 }
 
