@@ -243,7 +243,7 @@ const ClientDocuments = () => {
                   disabled={checking || uploading}
                 />
                 <Label htmlFor="photo-is-mine" className="cursor-pointer text-sm leading-5">
-                  I confirm this is my own photo and it shows me.
+                  I confirm this photo belongs to the applicant and shows them.
                 </Label>
               </div>
             )}
