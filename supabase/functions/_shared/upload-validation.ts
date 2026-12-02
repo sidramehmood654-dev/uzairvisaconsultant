@@ -77,6 +77,9 @@ export function validateServerUpload(input: ServerUploadInput): ServerUploadVali
   if (input.size > MAX_UPLOAD_BYTES) {
     return { valid: false, error: "This file is larger than 10 MB. Choose a smaller file." };
   }
+  if (input.bytes.byteLength !== input.size) {
+    return { valid: false, error: "The uploaded file could not be verified. Choose the file again and retry." };
+  }
   if (!expectedMime || (PHOTO_CATEGORIES.has(category) && !expectedMime.startsWith("image/"))) {
     return {
       valid: false,

@@ -58,6 +58,11 @@ describe("server upload validation", () => {
   });
 
   it("enforces the existing 10 MB maximum on the server", () => {
+    const maxSizedPdf = new Uint8Array(MAX_UPLOAD_BYTES);
+    maxSizedPdf.set(new TextEncoder().encode("%PDF-1.7\n"));
+    maxSizedPdf.set(new TextEncoder().encode("%%EOF"), MAX_UPLOAD_BYTES - 5);
+
+    expect(validate({ size: MAX_UPLOAD_BYTES, bytes: maxSizedPdf }).valid).toBe(true);
     expect(validate({ size: MAX_UPLOAD_BYTES + 1 })).toMatchObject({
       valid: false,
       error: expect.stringContaining("10 MB"),
