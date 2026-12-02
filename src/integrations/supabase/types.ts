@@ -29,6 +29,7 @@ export type Database = {
           user_id: string | null
           visa_type: string | null
         }
+        ComputedFields: never
         Insert: {
           country?: string | null
           created_at?: string
@@ -78,6 +79,7 @@ export type Database = {
           updated_at: string
           visa_types: string[]
         }
+        ComputedFields: never
         Insert: {
           capital?: string
           created_at?: string
@@ -130,6 +132,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           application_id?: string | null
           created_at?: string
@@ -173,6 +176,7 @@ export type Database = {
           id: string
           ip_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           form: string
@@ -197,6 +201,7 @@ export type Database = {
           stripe_payment_intent_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           application_id: string
@@ -241,6 +246,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           countries?: string[]
           created_at?: string
@@ -280,6 +286,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -314,6 +321,7 @@ export type Database = {
           user_id: string
           visa_type: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
