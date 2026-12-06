@@ -1,5 +1,7 @@
 // Shared spam-protection helpers: Turnstile verification + per-IP rate limiting.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.58.0";
+import { getTrustedClientIp } from "./client-ip.ts";
+export { isTrustedClientIp } from "./client-ip.ts";
 
 export const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -24,9 +26,7 @@ export function serviceClient() {
 }
 
 export function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("cf-connecting-ip") ?? "unknown";
+  return getTrustedClientIp(req.headers);
 }
 
 export async function hashIp(ip: string): Promise<string> {

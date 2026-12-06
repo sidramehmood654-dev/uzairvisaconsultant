@@ -77,9 +77,9 @@ const AdminLogin = () => {
           return;
         }
 
-        if (granted === "role_already_assigned") {
+        if (granted === "admin_required" || granted === "role_already_assigned") {
           setError(
-            `An ${role} account already exists. New ${role} accounts must be granted by an existing admin. Your account was created — ask an admin to assign the ${role} role.`,
+            `Your account was created, but an existing admin must grant the ${role} role before you can access this portal.`,
           );
           await supabase.auth.signOut();
           return;
@@ -235,7 +235,7 @@ const AdminLogin = () => {
           </Button>
           <p className="text-xs text-center text-muted-foreground">
             {mode === "signup"
-              ? `The first ${role} account is auto-approved. Later ${role} accounts must be granted by an existing admin.`
+              ? `Creating an account does not grant portal access. An existing admin must assign the ${role} role.`
               : `Only accounts granted the ${role} role can access this area.`}
           </p>
           <Link to="/" className="block text-xs text-center text-muted-foreground hover:text-primary">

@@ -170,6 +170,13 @@ var create_application_default = defineTool3({
 // src/lib/mcp/tools/update-application-status.ts
 import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.2";
 import { z as z4 } from "npm:zod@^3.25.76";
+
+// src/lib/mcp/role-access.ts
+function canManageApplicationStatus(roles) {
+  return roles?.some((role) => role === "admin" || role === "staff") ?? false;
+}
+
+// src/lib/mcp/tools/update-application-status.ts
 var update_application_status_default = defineTool4({
   name: "update_application_status",
   title: "Update application status",
@@ -183,7 +190,18 @@ var update_application_status_default = defineTool4({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
+    const userId = ctx.getUserId();
+    if (!userId) {
+      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+    }
     const supabase = supabaseForUser(ctx);
+    const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    if (roleError) {
+      return { content: [{ type: "text", text: "Could not verify access." }], isError: true };
+    }
+    if (!canManageApplicationStatus((roles ?? []).map((row) => row.role))) {
+      return { content: [{ type: "text", text: "Only staff and admins can update application status." }], isError: true };
+    }
     const { data, error } = await supabase.from("visa_applications").update({ status }).eq("id", id).select().maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) {

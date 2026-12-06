@@ -13,7 +13,7 @@ export async function notify(
       },
       body: JSON.stringify({ type, ...payload }),
     });
-    if (!res.ok) console.error(`notify ${type} failed [${res.status}]: ${await res.text()}`);
+    if (!res.ok) console.error(`notify ${type} failed [${res.status}]`);
   } catch (e) {
     console.error(`notify ${type} threw`, e);
   }

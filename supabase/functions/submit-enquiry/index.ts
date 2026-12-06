@@ -4,6 +4,7 @@ import {
   clientIp,
   corsHeaders,
   hashIp,
+  isTrustedClientIp,
   json,
   recordSubmission,
   serviceClient,
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
     const input = parsed.data;
 
     const ip = clientIp(req);
-    const ipHash = await hashIp(ip);
+    const ipHash = isTrustedClientIp(ip) ? await hashIp(ip) : null;
 
     if (!(await verifyTurnstile(input.captchaToken, ip))) {
       return json({ error: "Captcha verification failed. Please try again." }, 403);
@@ -54,7 +55,7 @@ Deno.serve(async (req) => {
 
     const supabase = serviceClient();
 
-    if (!(await checkRateLimit(supabase, FORM, ipHash))) {
+    if (ipHash && !(await checkRateLimit(supabase, FORM, ipHash))) {
       return json(
         { error: "Too many submissions. Please try again in an hour." },
         429,
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
       return json({ error: "Could not save your enquiry. Please try again." }, 500);
     }
 
-    await recordSubmission(supabase, FORM, ipHash);
+    if (ipHash) await recordSubmission(supabase, FORM, ipHash);
 
     // Email triggers (do not affect the saved enquiry if they fail)
     await notify("enquiry_confirmation", { to: input.email, data: { ...input } });

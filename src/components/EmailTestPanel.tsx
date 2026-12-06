@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,7 +39,7 @@ const TESTS = [
   },
   {
     type: "admin_alert",
-    label: "Admin alert (goes to uzairconsultancy@gmail.com)",
+    label: "Admin alert template",
     data: {
       kind: "application",
       id: "test1234-0000-0000-0000-000000000000",
@@ -55,21 +54,16 @@ const TESTS = [
 ] as const;
 
 const EmailTestPanel = () => {
-  const [to, setTo] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
 
   const send = async (type: string, data: Record<string, unknown>) => {
-    if (type !== "admin_alert" && !to.trim()) {
-      toast.error("Enter a test recipient email first");
-      return;
-    }
     setBusy(type);
     try {
-      const { data: res, error } = await supabase.functions.invoke("send-email", {
-        body: { type, to: to.trim() || undefined, data },
+      const { error } = await supabase.functions.invoke("send-email", {
+        body: { type, test: true, data },
       });
       if (error) throw error;
-      toast.success(`Test sent`, { description: `${type} → ${(res as any)?.to}` });
+      toast.success("Test sent to your signed-in email address", { description: type });
     } catch (e: any) {
       toast.error("Send failed", { description: e?.message ?? "Unknown error" });
     } finally {
@@ -83,15 +77,6 @@ const EmailTestPanel = () => {
         <CardTitle className="text-lg">Email Tests</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <label className="text-sm text-muted-foreground">Send test emails to</label>
-          <Input
-            type="email"
-            placeholder="you@example.com"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {TESTS.map((t) => (
             <Button
@@ -106,8 +91,7 @@ const EmailTestPanel = () => {
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          Test sends use sample data. The status-update test uses a fake reference, so it is
-          delivered to the address above rather than a real applicant.
+          Test sends use sample data and are delivered only to the signed-in administrator’s email address.
         </p>
       </CardContent>
     </Card>

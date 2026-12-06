@@ -75,6 +75,13 @@ export async function getDocumentSignedUrl(path: string, expiresIn = 60) {
   return data.signedUrl;
 }
 
+export async function downloadDocument(path: string) {
+  const { data, error } = await supabase.storage.from(BUCKET).download(path);
+  if (error) throw error;
+  if (!data) throw new Error("The document could not be downloaded.");
+  return data;
+}
+
 export async function updateDocumentStatus(id: string, status: DocStatus, note?: string) {
   const { error } = await supabase
     .from("documents")

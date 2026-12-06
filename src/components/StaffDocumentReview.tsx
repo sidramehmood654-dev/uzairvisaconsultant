@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import {
   DocumentRow,
   DocStatus,
+  downloadDocument,
   listDocumentsForApplicant,
-  getDocumentSignedUrl,
   updateDocumentStatus,
 } from "@/lib/documents";
 
@@ -63,10 +63,20 @@ const StaffDocumentReview = ({ userId, applicationId }: { userId: string; applic
   };
 
   const open = async (doc: DocumentRow) => {
+    let objectUrl: string | null = null;
     try {
-      const url = await getDocumentSignedUrl(doc.storage_path, 120);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const file = await downloadDocument(doc.storage_path);
+      const previewUrl = URL.createObjectURL(file);
+      objectUrl = previewUrl;
+      const opened = window.open(previewUrl, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        URL.revokeObjectURL(objectUrl);
+        toast.error("Allow pop-ups to view this document.");
+        return;
+      }
+      window.setTimeout(() => URL.revokeObjectURL(previewUrl), 60_000);
     } catch (e: any) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       toast.error("Could not open file", { description: e?.message });
     }
   };

@@ -1,5 +1,6 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { canManageApplicationStatus } from "../role-access";
 import { supabaseForUser } from "../supabase";
 
 export default defineTool({
@@ -18,7 +19,23 @@ export default defineTool({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
+    const userId = ctx.getUserId();
+    if (!userId) {
+      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+    }
+
     const supabase = supabaseForUser(ctx);
+    const { data: roles, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    if (roleError) {
+      return { content: [{ type: "text", text: "Could not verify access." }], isError: true };
+    }
+    if (!canManageApplicationStatus((roles ?? []).map((row) => row.role))) {
+      return { content: [{ type: "text", text: "Only staff and admins can update application status." }], isError: true };
+    }
+
     const { data, error } = await supabase
       .from("visa_applications")
       .update({ status })
