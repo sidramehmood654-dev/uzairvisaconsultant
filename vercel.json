@@ -1,6 +1,26 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/about", "destination": "/__route_html/about.html" },
+    { "source": "/services", "destination": "/__route_html/services.html" },
+    { "source": "/destinations", "destination": "/__route_html/destinations.html" },
+    { "source": "/destinations/italy", "destination": "/__route_html/destinations/italy.html" },
+    { "source": "/destinations/portugal", "destination": "/__route_html/destinations/portugal.html" },
+    { "source": "/destinations/greece", "destination": "/__route_html/destinations/greece.html" },
+    { "source": "/destinations/spain", "destination": "/__route_html/destinations/spain.html" },
+    { "source": "/services/study-visa", "destination": "/__route_html/services/study-visa.html" },
+    { "source": "/services/family-reunion-visa", "destination": "/__route_html/services/family-reunion-visa.html" },
+    { "source": "/services/work-visa", "destination": "/__route_html/services/work-visa.html" },
+    { "source": "/services/tourist-visa", "destination": "/__route_html/services/tourist-visa.html" },
+    { "source": "/services/residence-permit", "destination": "/__route_html/services/residence-permit.html" },
+    { "source": "/services/business-investor-visa", "destination": "/__route_html/services/business-investor-visa.html" },
+    { "source": "/process", "destination": "/__route_html/process.html" },
+    { "source": "/testimonials", "destination": "/__route_html/testimonials.html" },
+    { "source": "/contact", "destination": "/__route_html/contact.html" },
+    { "source": "/faq", "destination": "/__route_html/faq.html" },
+    { "source": "/privacy", "destination": "/__route_html/privacy.html" },
+    { "source": "/terms", "destination": "/__route_html/terms.html" },
+    { "source": "/refund", "destination": "/__route_html/refund.html" },
     {
       "source": "/:path((?!api(?:/|$)|.*\\.[^/]+$).*)",
       "destination": "/index.html"
